@@ -38,6 +38,23 @@ export type BuiltTool = {
   caseStudyHref: string;
 };
 
+export type FrameworkNode = {
+  path: string;
+  purpose: string;
+  detail?: string;
+  snippet?: string;
+  pattern?: string;
+  githubPath?: string;
+};
+
+export type BuiltFramework = {
+  slug: string;
+  name: string;
+  structure: FrameworkNode[];
+  scalabilityNotes: string[];
+  githubRepo?: string;
+};
+
 export const site = {
   name: "Shashank Rushiya",
   role: "Software Development Engineer in Test",
@@ -56,6 +73,7 @@ export const navItems: NavItem[] = [
   { href: "#home", label: "Home" },
   { href: "#philosophy", label: "Approach" },
   { href: "#stack", label: "Stack" },
+  { href: "#frameworks", label: "Frameworks" },
   { href: "#work", label: "Work" },
   { href: "#experience", label: "Experience" },
   { href: "#contact", label: "Contact" },
@@ -75,6 +93,66 @@ export const skills: SkillGroup[] = [
   { category: "Automation Stack", summary: "Hands-on frameworks and test layers used across product flows.", items: ["Playwright", "Selenium", "Pytest", "BDD (Cucumber)", "Page Object Model", "REST API Automation", "UI Automation", "Mobile Testing"] },
   { category: "QA Practice", summary: "How I structure quality work from the start of a sprint to sign-off.", items: ["End-to-End Testing", "System Integration Testing", "Functional Testing", "Manual Testing", "Test Planning", "Test Case Design", "Defect Triage", "Root Cause Analysis", "Release Certification"] },
   { category: "AI & Delivery Tools", summary: "The tooling layer around the framework and the team workflow.", items: ["OpenAI API", "AI-Driven Test Generation", "JIRA", "TestRail", "Confluence", "Postman", "Git", "Bitbucket", "Jenkins", "Linux"] },
+];
+
+export const builtFrameworks: BuiltFramework[] = [
+  {
+    slug: "selenium-pytest-bdd",
+    name: "Selenium + Pytest-BDD",
+    structure: [
+      { path: "tests/features/ui/", purpose: "UI-focused Gherkin specs" },
+      { path: "tests/features/api/", purpose: "API-focused Gherkin specs" },
+      { path: "tests/step_defs/ui/", purpose: "Step definitions for UI scenarios" },
+      { path: "tests/step_defs/api/", purpose: "Step definitions for API scenarios" },
+      { path: "tests/conftest.py", purpose: "WebDriver + API session lifecycle", detail: "This is the lifecycle boundary for browser and API test setup. Keeping fixtures here gives scenarios a consistent way to receive the sessions they need and ensures cleanup happens predictably when a run finishes.", pattern: "Pytest Fixtures" },
+      { path: "pages/base_page.py", purpose: "Shared waits and common actions", detail: "Common browser interactions and wait behavior live behind this base page layer. Page objects can build on those primitives instead of repeating synchronization logic, which keeps UI change handling localized.", pattern: "Page Object Model" },
+      { path: "pages/login_page.py", purpose: "Login page object" },
+      { path: "pages/checkout_page.py", purpose: "Checkout page object" },
+      { path: "api/base_client.py", purpose: "Shared session, auth headers, retry policy", detail: "This client centralizes the session behavior used by API-facing tests, including authentication headers and retry policy. Keeping that behavior in one place makes environment configuration and API call handling easier to maintain.", pattern: "Service Object" },
+      { path: "api/orders_client.py", purpose: "Orders API client" },
+      { path: "api/auth_client.py", purpose: "Auth API client" },
+      { path: "ai/test_prioritizer.py", purpose: "Ranks tests from a CI diff - risk-based prioritization", detail: "Before the main pytest job, this module uses the CI diff as an input to rank which tests deserve attention first. The goal is to focus execution on the areas most likely to be affected by the change.", pattern: "CI Hook" },
+      { path: "ai/failure_analyzer.py", purpose: "Failed-run logs to plain-language root-cause note", detail: "This module turns failed-run logs into a plain-language root-cause note. It gives the team a faster starting point for triage while keeping the underlying test output available for investigation.", pattern: "Failure Triage" },
+      { path: "ai/data_generator.py", purpose: "Schema-valid synthetic test data, incl. edge cases", detail: "This module generates synthetic test data that follows the expected schema and includes edge cases. Tests can request generated data through the framework instead of hand-writing every data variation.", pattern: "Test Data Builder" },
+      { path: "config/ui_config.yaml", purpose: "Browsers, viewports, base UI URLs" },
+      { path: "config/api_config.yaml", purpose: "Base API URLs, auth/tokens per env, retry policy" },
+      { path: "utils/driver_factory.py", purpose: "Browser/driver instantiation" },
+      { path: "utils/data_builder.py", purpose: "Calls ai/data_generator.py when a test needs generated data" },
+      { path: "reports/", purpose: "Allure/HTML output (gitignored)" },
+      { path: ".github/workflows/ci.yml", purpose: "Runs ai/test_prioritizer.py before the main pytest job" },
+      { path: "requirements.txt", purpose: "Python package dependencies" },
+      { path: "pytest.ini", purpose: "Pytest and pytest-bdd configuration" },
+    ],
+    scalabilityNotes: ["Config-driven environments keep URLs, browser choices, viewports, and API behavior outside scenario code.", "Page objects isolate UI changes so shared browser interactions are maintained at the page layer.", "Reusable step definitions keep Gherkin scenarios focused on behavior rather than implementation details.", "Pytest fixtures and pytest-xdist parallelism support repeatable execution as the suite grows.", "CI is native to the framework from day one, including risk-based prioritization before the main test job."],
+  },
+  {
+    slug: "playwright-pytest-bdd",
+    name: "Playwright + Pytest-BDD",
+    structure: [
+      { path: "tests/features/ui/", purpose: "UI-focused Gherkin specs" },
+      { path: "tests/features/api/", purpose: "API-focused Gherkin specs" },
+      { path: "tests/step_defs/ui/", purpose: "Step definitions for UI scenarios" },
+      { path: "tests/step_defs/api/", purpose: "Step definitions for API scenarios" },
+      { path: "tests/conftest.py", purpose: "Browser/context/page + APIRequestContext lifecycle", detail: "This is the fixture boundary for browser, context, page, and API request lifecycle. Tests receive the resources they need through consistent setup and cleanup rather than creating them independently in each scenario.", pattern: "Pytest Fixtures" },
+      { path: "pages/base_page.py", purpose: "Shared waits and common actions", detail: "Shared page behavior is kept in this base layer so individual page objects can focus on their own interface. That helps centralize common actions and makes UI maintenance more contained.", pattern: "Page Object Model" },
+      { path: "pages/login_page.py", purpose: "Login page object" },
+      { path: "pages/search_page.py", purpose: "Search page object" },
+      { path: "api/base_client.py", purpose: "Wraps Playwright's native APIRequestContext", detail: "This layer wraps Playwright's native APIRequestContext for API-focused tests. It provides a clear client boundary for service calls while keeping native request behavior available to the framework.", pattern: "Service Object" },
+      { path: "api/orders_client.py", purpose: "Orders API client" },
+      { path: "ai/test_prioritizer.py", purpose: "Ranks tests from a CI diff - risk-based prioritization", detail: "This module runs before the main pytest job and ranks tests using the CI diff as input. That ordering supports a risk-based test run when a change needs focused feedback.", pattern: "CI Hook" },
+      { path: "ai/failure_analyzer.py", purpose: "Failed-run logs to plain-language root-cause note", detail: "Failed-run logs are processed into a plain-language root-cause note for faster triage. The note is an aid to investigation, while the original run artifacts remain the source for detailed debugging.", pattern: "Failure Triage" },
+      { path: "ai/data_generator.py", purpose: "Schema-valid synthetic test data, incl. edge cases", detail: "This module produces schema-valid synthetic test data, including edge cases, for scenarios that need generated inputs. It creates a repeatable path for requesting data variations without embedding each variation in a test.", pattern: "Test Data Builder" },
+      { path: "config/ui_config.yaml", purpose: "Browsers, viewports, base UI URLs" },
+      { path: "config/api_config.yaml", purpose: "Base API URLs, auth/tokens per env, retry policy" },
+      { path: "utils/data_builder.py", purpose: "Calls ai/data_generator.py when a test needs generated data" },
+      { path: "artifacts/", purpose: "Screenshots, videos, traces on failure (gitignored)" },
+      { path: "reports/", purpose: "Test report output (gitignored)" },
+      { path: ".github/workflows/ci.yml", purpose: "Runs ai/test_prioritizer.py before the main pytest job" },
+      { path: "requirements.txt", purpose: "Python package dependencies" },
+      { path: "pytest.ini", purpose: "Pytest and pytest-bdd configuration" },
+    ],
+    scalabilityNotes: ["Config-driven environments keep browser, viewport, UI, and API settings outside test scenarios.", "Page objects isolate UI changes so shared interactions can be maintained without rewriting feature specifications.", "Reusable step definitions provide a consistent bridge from Gherkin scenarios to implementation behavior.", "Pytest fixtures and pytest-xdist parallelism support repeatable execution as coverage expands.", "CI is part of the framework from day one, with risk-based prioritization before the main pytest job."],
+  },
 ];
 
 export const experiences: ExperienceItem[] = [
