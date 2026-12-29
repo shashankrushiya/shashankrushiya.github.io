@@ -1,34 +1,45 @@
-import type { Config } from 'tailwindcss'
+import type { Config } from "tailwindcss";
 
 const config: Config = {
-  content: [
-    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
-  ],
+  content: ["./src/**/*.{ts,tsx}"],
   theme: {
-    container: {
-      center: true,
-      padding: "1.5rem",
-      screens: { "2xl": "1280px" },
+    colors: {
+      transparent: "transparent",
+      current: "currentColor",
+      // The page is a quality-control tag: yellow while it is on hold, green once it is released.
+      tag: "rgb(var(--tag) / <alpha-value>)",
+      ink: "#1d190d",
+      sheet: "#fffaf0",
+      rule: "#cfc4a4",
+      edge: "#6b5a1e",
+      fail: "#a3201a",
     },
     extend: {
-      colors: {
-        ink: { DEFAULT: "#12161B", soft: "#383F48" },
-        paper: { DEFAULT: "#FAF7F0", panel: "#F1ECE0" },
-        line: "#DFD7C6",
-        muted: { DEFAULT: "#767E89", light: "#A8AEB7" },
-        verified: { DEFAULT: "#28966C", bg: "#DEEFE5" },
-        amber: { DEFAULT: "#C17F27", bg: "#F3E6D2" },
-        dark: { DEFAULT: "#12161B", panel: "#1B2028", line: "#2B313A" },
-      },
       fontFamily: {
-        display: ["var(--font-display)", "sans-serif"],
-        body: ["var(--font-body)", "sans-serif"],
-        mono: ["var(--font-mono)", "monospace"],
+        display: ["var(--font-display)", "Arial Narrow", "sans-serif"],
+        body: ["var(--font-body)", "Arial", "sans-serif"],
       },
+      fontSize: {
+        poster: ["clamp(4.6rem, 15.5vw, 13.5rem)", { lineHeight: "0.8", letterSpacing: "-0.01em" }],
+        call: ["clamp(5rem, 11vw, 10rem)", { lineHeight: "0.78", letterSpacing: "-0.01em" }],
+        section: ["clamp(3.2rem, 7.4vw, 7rem)", { lineHeight: "0.88", letterSpacing: "-0.01em" }],
+        title: ["2.125rem", { lineHeight: "1", letterSpacing: "-0.01em" }],
+        lead: ["clamp(1.1875rem, 1.6vw, 1.3125rem)", { lineHeight: "1.45" }],
+        base: ["1.125rem", { lineHeight: "1.5" }],
+        small: ["1rem", { lineHeight: "1.4" }],
+      },
+      maxWidth: { page: "85rem", prose: "60ch" },
+      // Rock-log patterns, one per layer, drawn in ink.
+      backgroundImage: {
+        dots: "radial-gradient(#1d190d 0.8px, transparent 1.2px)",
+        lines: "repeating-linear-gradient(0deg, transparent 0 7px, #1d190d 7px 8px)",
+        slant: "repeating-linear-gradient(60deg, transparent 0 10px, #1d190d 10px 11px)",
+        dense: "repeating-linear-gradient(0deg, transparent 0 3px, #1d190d 3px 4px)",
+      },
+      backgroundSize: { dots: "9px 9px" },
     },
   },
   plugins: [],
-}
-export default config 
+};
+
+export default config;

@@ -35,3 +35,13 @@ next-env.d.ts
 # IDE
 .vscode/
 .idea/
+
+# Windows download metadata
+*:Zone.Identifier
+
+# Test output
+test-results/
+playwright-report/
+
+# CV source and the full copy with private details
+resume-private/

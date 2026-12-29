@@ -2,10 +2,31 @@
 @tailwind components;
 @tailwind utilities;
 
+/* System fonts squeezed to the width of the headline face, so nothing jumps when the real font arrives. */
+@font-face {
+  font-family: "Poster Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold");
+  font-weight: 800;
+  size-adjust: 64.1%;
+  ascent-override: 140%;
+  descent-override: 47%;
+}
+@font-face {
+  font-family: "Poster Fallback Wide";
+  src: local("DejaVu Sans Bold");
+  font-weight: 800;
+  size-adjust: 53.4%;
+  ascent-override: 169%;
+  descent-override: 56%;
+}
+
 @layer base {
-  * { @apply border-line; }
-  html { scroll-behavior: smooth; }
-  body { @apply bg-paper text-ink antialiased; font-feature-settings: "rlig" 1, "calt" 1; }
-  ::selection { @apply bg-verified-bg text-ink; }
-  a { -webkit-tap-highlight-color: transparent; }
+  :root { --tag: 244 185 10; }
+  [data-call="ship"] { --tag: 124 192 143; }
+  html, body { overflow-x: clip; }
+  body { @apply bg-sheet font-body text-base text-ink antialiased; }
+  h1, h2, h3 { @apply min-w-0 font-display font-extrabold; overflow-wrap: break-word; }
+  h2 { text-wrap: balance; }
+  :focus-visible { outline: 4px solid currentColor; outline-offset: 3px; }
+  ::selection { @apply bg-ink text-sheet; }
 }
